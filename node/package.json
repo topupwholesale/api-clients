@@ -1,0 +1,28 @@
+{
+  "name": "topup-wholesale",
+  "version": "1.0.0",
+  "description": "Client for the Topup Wholesale API: game top-ups, gift cards and keys at wholesale prices",
+  "license": "MIT",
+  "homepage": "https://topupwholesale.com/api-docs/sdk",
+  "type": "module",
+  "main": "./index.cjs",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.3"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.ts",
+        "default": "./index.js"
+      },
+      "require": {
+        "types": "./index.d.cts",
+        "default": "./index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  }
+}

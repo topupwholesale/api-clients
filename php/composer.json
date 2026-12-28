@@ -1,0 +1,17 @@
+{
+    "name": "topup-wholesale/sdk",
+    "description": "Client for the Topup Wholesale API: game top-ups, gift cards and keys at wholesale prices",
+    "license": "MIT",
+    "homepage": "https://topupwholesale.com/api-docs/sdk",
+    "version": "1.0.0",
+    "require": {
+        "php": ">=7.4",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "classmap": [
+            "TopupWholesale.php"
+        ]
+    }
+}

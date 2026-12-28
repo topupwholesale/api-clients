@@ -1,0 +1,679 @@
+{
+  "name": "Topup Wholesale: order and result",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "topup-wholesale-order",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Paid order",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "paid-order",
+      "webhookId": "topup-wholesale-order",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": null,
+          "name": "Shop to n8n"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://topupwholesale.com/api/v1/orders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ item_id: $('Paid order').item.json.body.item_id, reference: $('Paid order').item.json.body.reference, max_unit_price_usd: $('Paid order').item.json.body.max_unit_price_usd, fields: $('Paid order').item.json.body.fields ?? {} }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "name": "Create order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "create-order",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": null,
+          "name": "Topup Wholesale API key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ !$json.statusCode || $json.statusCode === 429 || $json.statusCode >= 500 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $runIndex < 3 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Busy or failed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "busy-or-failed"
+    },
+    {
+      "parameters": {
+        "amount": "={{ Math.min(Number($json.headers?.['retry-after']) || 5, 60) }}"
+      },
+      "name": "Wait and repeat",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        200
+      ],
+      "id": "wait-and-repeat",
+      "webhookId": "topup-wholesale-wait"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body ?? { error: { code: 'no_answer', message: 'The API did not answer. Send the same reference again.' } } }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode ?? 502 }}"
+        }
+      },
+      "name": "Answer the shop",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "id": "answer-the-shop"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "topup-wholesale-event",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "name": "Topup Wholesale event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        640
+      ],
+      "id": "topup-wholesale-event",
+      "webhookId": "topup-wholesale-event"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "data",
+        "destinationKey": "raw",
+        "options": {}
+      },
+      "name": "Raw body as text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        240,
+        640
+      ],
+      "id": "raw-body-as-text",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $('Topup Wholesale event').item.json.headers['x-tws-timestamp'] }}.{{ $json.raw }}",
+        "dataPropertyName": "expected",
+        "encoding": "hex"
+      },
+      "name": "Sign",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        480,
+        640
+      ],
+      "id": "sign",
+      "credentials": {
+        "crypto": {
+          "id": null,
+          "name": "Topup Wholesale webhook secret"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c3",
+              "leftValue": "={{ 'sha256=' + $json.expected }}",
+              "rightValue": "={{ $('Topup Wholesale event').item.json.headers['x-tws-signature'] }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c4",
+              "leftValue": "={{ Math.abs(Date.now() / 1000 - Number($('Topup Wholesale event').item.json.headers['x-tws-timestamp'])) <= 300 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Ours and fresh",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        640
+      ],
+      "id": "ours-and-fresh"
+    },
+    {
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "name": "Accept",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        560
+      ],
+      "id": "accept"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c5",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "First time",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        560
+      ],
+      "id": "first-time"
+    },
+    {
+      "parameters": {
+        "respondWith": "noData",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "name": "Refuse",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        800
+      ],
+      "id": "refuse"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.parse($('Raw body as text').item.json.raw) }}",
+        "options": {}
+      },
+      "name": "Event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        560
+      ],
+      "id": "event"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.id }}",
+        "options": {}
+      },
+      "name": "New events only",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        560
+      ],
+      "id": "new-events-only",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c6",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "order.completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "completed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c7",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "order.refunded",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "refunded"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "name": "Which event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1920,
+        560
+      ],
+      "id": "which-event"
+    },
+    {
+      "parameters": {},
+      "name": "Deliver to your customer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        440
+      ],
+      "id": "deliver-to-your-customer"
+    },
+    {
+      "parameters": {},
+      "name": "Refund your customer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        600
+      ],
+      "id": "refund-your-customer"
+    },
+    {
+      "parameters": {},
+      "name": "Other events",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        760
+      ],
+      "id": "other-events"
+    },
+    {
+      "parameters": {
+        "content": "## Before you publish\nCreate three credentials with these exact names, and the import links them by name:\n- **Shop to n8n**: Header Auth, the header name `X-Shop-Key` and a long random value. Your shop sends this header.\n- **Topup Wholesale API key**: Header Auth, the name `Authorization`, the value `Bearer` and your API key after a space.\n- **Topup Wholesale webhook secret**: Crypto, the signing secret of the webhook address in the field HMAC Secret.\n\nThen open **Paid order**, **Create order** and **Sign** and check that each shows its own credential.",
+        "height": 190,
+        "width": 940
+      },
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -420
+      ],
+      "id": "note-0"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Your shop tells n8n about a paid order\nPOST to the production URL of **Paid order** with the header from the credential **Shop to n8n** and a JSON body: `item_id`, `reference` (your order number), `max_unit_price_usd`, `fields`.\nThe answer is our answer: 201 for a new order, 200 for a repeat of the same `reference`, an error with `error.code` otherwise. A 429, a 5xx and a lost connection are repeated three times.",
+        "height": 150,
+        "width": 940
+      },
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -200
+      ],
+      "id": "note-1"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Topup Wholesale tells n8n how the order ended\nAdd the production URL of **Topup Wholesale event** as a webhook address in your account and put its signing secret into the credential **Topup Wholesale webhook secret**. A request with a wrong signature or older than five minutes gets 401. The answer 200 goes out after the event id is saved, and a repeat of the same event stops at **First time**.",
+        "height": 130,
+        "width": 940
+      },
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        470
+      ],
+      "id": "note-2"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Your part\nReplace these three nodes with your own: a message, an email, a row in a sheet. The order is in `data`.",
+        "height": 120,
+        "width": 320
+      },
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2100,
+        300
+      ],
+      "id": "note-3"
+    }
+  ],
+  "connections": {
+    "Paid order": {
+      "main": [
+        [
+          {
+            "node": "Create order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create order": {
+      "main": [
+        [
+          {
+            "node": "Busy or failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busy or failed": {
+      "main": [
+        [
+          {
+            "node": "Wait and repeat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer the shop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait and repeat": {
+      "main": [
+        [
+          {
+            "node": "Create order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Topup Wholesale event": {
+      "main": [
+        [
+          {
+            "node": "Raw body as text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Raw body as text": {
+      "main": [
+        [
+          {
+            "node": "Sign",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign": {
+      "main": [
+        [
+          {
+            "node": "Ours and fresh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ours and fresh": {
+      "main": [
+        [
+          {
+            "node": "Event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Event": {
+      "main": [
+        [
+          {
+            "node": "New events only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New events only": {
+      "main": [
+        [
+          {
+            "node": "Accept",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accept": {
+      "main": [
+        [
+          {
+            "node": "First time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First time": {
+      "main": [
+        [
+          {
+            "node": "Which event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Which event": {
+      "main": [
+        [
+          {
+            "node": "Deliver to your customer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refund your customer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Other events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
