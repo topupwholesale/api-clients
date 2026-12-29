@@ -7,9 +7,10 @@ Clients and ready examples for the [Topup Wholesale](https://topupwholesale.com)
 | [`node`](node) | Client for Node.js with TypeScript types, `import` and `require` | Node.js 20.3 or newer, also Deno and Bun |
 | [`python`](python) | Client for Python with types and a second client for asyncio | Python 3.9 or newer |
 | [`php`](php) | Client for PHP in one file | PHP 7.4 or newer with curl |
+| [`woocommerce`](woocommerce) | Plugin for WooCommerce: imports products, counts prices with your markup, checks the player ID, delivers paid orders | WordPress 6.6 or newer with WooCommerce, PHP 7.4 or newer |
 | [`recipes`](recipes) | Working examples: a Telegram bot, a Discord bot, a store on Next.js, delivery for Shopify and OpenCart, a price list export, a counter for a shop | see each file |
 
-The clients have no dependencies. The same methods exist in all three: catalog, price list, player check, orders, customer links, webhooks, balance and USDT top-ups.
+The clients have no dependencies. The same methods exist in Node.js, Python and PHP: catalog, price list, player check, orders, customer links, webhooks, balance and USDT top-ups.
 
 ## Install
 
@@ -39,15 +40,19 @@ The file [postman/topup-wholesale.postman_collection.json](postman/topup-wholesa
 
 ## For AI agents
 
-The API has a remote MCP server at `https://topupwholesale.com/api/mcp`. It is listed in the official MCP registry as `com.topupwholesale/reseller`. An agent can search the catalog, check a player ID, place an order and read the balance with the same account and limits as an API key.
+The open catalog has its own MCP server at `https://topupwholesale.com/api/mcp/catalog`. It needs no account and no key: an agent can search products, read prices in USD and look up the API reference. In the official MCP registry it is `com.topupwholesale/catalog`.
+
+The server for an account is at `https://topupwholesale.com/api/mcp`. It is listed in the official MCP registry as `com.topupwholesale/reseller`. An agent can search the catalog, check a player ID, place an order and read the balance with the same account and limits as an API key.
 
 ## Documentation
 
 - API reference: https://topupwholesale.com/api-docs
 - Clients and every method: https://topupwholesale.com/api-docs/sdk
+- WooCommerce, Shopify, OpenCart, Telegram and other ready ways to connect: https://topupwholesale.com/integrations
+- Test key and what it answers: https://topupwholesale.com/test-mode
 - OpenAPI description: https://topupwholesale.com/openapi.json
 - Catalog and prices for programs: https://topupwholesale.com/llms.txt
 
 ## License
 
-MIT
+MIT. The WooCommerce plugin is under GPLv2 or later, as WordPress asks.
