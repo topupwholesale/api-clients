@@ -4,7 +4,7 @@ A plugin that sells game top-ups by player ID, gift cards and game keys in a Woo
 
 ## Install
 
-1. Download `topup-wholesale.zip` from the [releases](https://github.com/topupwholesale/api-clients/releases) and upload it in WordPress: Plugins, Add New, Upload Plugin.
+1. Download [topup-wholesale.zip](https://github.com/topupwholesale/api-clients/raw/main/woocommerce/topup-wholesale.zip) and upload it in WordPress: Plugins, Add New, Upload Plugin.
 2. Create an API key in your account. A test key has play money.
 3. Open WooCommerce, Topup Wholesale, paste the key and set the markup.
 4. Import products on the second tab. They come as drafts with a variation for every amount.
