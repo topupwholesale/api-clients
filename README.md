@@ -9,7 +9,9 @@ Clients and ready examples for the [Topup Wholesale](https://topupwholesale.com)
 | [`php`](php) | Client for PHP in one file | PHP 7.4 or newer with curl |
 | [`go`](go) | Client for Go with types, standard library only | Go 1.21 or newer |
 | [`woocommerce`](woocommerce) | Plugin for WooCommerce: imports products, counts prices with your markup, checks the player ID, delivers paid orders | WordPress 6.6 or newer with WooCommerce, PHP 7.4 or newer |
-| [`recipes`](recipes) | Working examples: a Telegram bot, a Discord bot, a store on Next.js, delivery for Shopify and OpenCart, a price list export, a counter for a shop | see each file |
+| [`telegram-shop-bot`](telegram-shop-bot) | Store in Telegram, a chat bot and a mini app: payment in Stars, delivery of codes and top-ups | Node.js 20 or newer |
+| [`discord-shop-bot`](discord-shop-bot) | Store in a Discord server: `/buy`, a payment page, the code in a direct message | Node.js 22.13 or newer |
+| [`recipes`](recipes) | Working examples: a store on Next.js, Python and PHP, delivery for Shopify and OpenCart, a price list export, a counter for a shop | see each file |
 
 The clients have no dependencies. The same methods exist in Node.js, Python, PHP and Go: catalog, price list, player check, orders, customer links, webhooks, balance and USDT top-ups.
 
@@ -50,7 +52,7 @@ The server for an account is at `https://topupwholesale.com/api/mcp`. It is list
 
 - API reference: https://topupwholesale.com/api-docs
 - Clients and every method: https://topupwholesale.com/api-docs/sdk
-- WooCommerce, Shopify, OpenCart, Telegram and other ready ways to connect: https://topupwholesale.com/integrations
+- WooCommerce, Shopify, OpenCart, Telegram, Discord and other ready ways to connect: https://topupwholesale.com/integrations
 - Test key and what it answers: https://topupwholesale.com/test-mode
 - OpenAPI description: https://topupwholesale.com/openapi.json
 - Catalog and prices for programs: https://topupwholesale.com/llms.txt
