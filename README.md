@@ -7,16 +7,18 @@ Clients and ready examples for the [Topup Wholesale](https://topupwholesale.com)
 | [`node`](node) | Client for Node.js with TypeScript types, `import` and `require` | Node.js 20.3 or newer, also Deno and Bun |
 | [`python`](python) | Client for Python with types and a second client for asyncio | Python 3.9 or newer |
 | [`php`](php) | Client for PHP in one file | PHP 7.4 or newer with curl |
+| [`go`](go) | Client for Go with types, standard library only | Go 1.21 or newer |
 | [`woocommerce`](woocommerce) | Plugin for WooCommerce: imports products, counts prices with your markup, checks the player ID, delivers paid orders | WordPress 6.6 or newer with WooCommerce, PHP 7.4 or newer |
 | [`recipes`](recipes) | Working examples: a Telegram bot, a Discord bot, a store on Next.js, delivery for Shopify and OpenCart, a price list export, a counter for a shop | see each file |
 
-The clients have no dependencies. The same methods exist in Node.js, Python and PHP: catalog, price list, player check, orders, customer links, webhooks, balance and USDT top-ups.
+The clients have no dependencies. The same methods exist in Node.js, Python, PHP and Go: catalog, price list, player check, orders, customer links, webhooks, balance and USDT top-ups.
 
 ## Install
 
     npm install https://topupwholesale.com/sdk/topup-wholesale-1.0.0.tgz
     pip install https://topupwholesale.com/sdk/topup_wholesale-1.0.0-py3-none-any.whl
     curl -O https://topupwholesale.com/sdk/topup-wholesale-php-1.0.0.zip
+    go get github.com/topupwholesale/api-clients/go
 
 ## First order
 
