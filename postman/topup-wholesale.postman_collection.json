@@ -1,0 +1,1103 @@
+{
+  "info": {
+    "name": "Topup Wholesale API",
+    "description": "Game top-ups by player ID, gift cards, subscriptions, game keys and Steam gifts at wholesale prices. Documentation: https://topupwholesale.com/api-docs. Create a test key in the account and put it into the api_key variable.",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://topupwholesale.com/api/v1"
+    },
+    {
+      "key": "api_key",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Catalog",
+      "description": "Catalog and prices",
+      "item": [
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "description": "Games, cards and services without their items. Use it to build your catalog tree.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "",
+                  "description": "Section, the first part of a product id: top-ups, gift-cards, subscriptions, game-keys or steam-gifts.",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "Search by name.",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "description": "Page number, from 1.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Per page, up to 200. 100 by default.",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Product with items",
+          "request": {
+            "method": "GET",
+            "description": "One product and every item in it: id, price, stock and the fields to send with an order. A field of type select takes a value from options, a long list opens by options_url. A field of type password means the supplier signs in to the player account.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/products/:kind/:slug",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "products",
+                ":kind",
+                ":slug"
+              ],
+              "query": [
+                {
+                  "key": "region",
+                  "value": "",
+                  "description": "Only items of this region: US, TR, EU, GLOBAL.",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "",
+                  "description": "Language of regions, field labels and notes: en or ru. en by default.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "kind",
+                  "value": "",
+                  "description": "Section from the product id."
+                },
+                {
+                  "key": "slug",
+                  "value": "",
+                  "description": "Product slug."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "One item",
+          "request": {
+            "method": "GET",
+            "description": "Current price and stock of a single item. An old id works too: the answer then has the id that replaced it.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/items/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "items",
+                ":id"
+              ],
+              "query": [
+                {
+                  "key": "lang",
+                  "value": "",
+                  "description": "Language of regions, field labels and notes: en or ru. en by default.",
+                  "disabled": true
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Item id."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Full price list",
+          "request": {
+            "method": "GET",
+            "description": "All items in one response, several megabytes. Load it once, then ask every few minutes only for what has changed: send next_since from the last response as since. The answer then holds the new and changed items, removed holds the ids to take off sale, and moved holds the pairs of ids for items that a supplier has moved to another record. Both ids work in orders. The same item may come twice in a row, just write it over. If your discount has changed since that mark, every price is different, so all items come back in items.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pricelist",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pricelist"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "",
+                  "description": "Section, the first part of a product id: top-ups, gift-cards, subscriptions, game-keys or steam-gifts.",
+                  "disabled": true
+                },
+                {
+                  "key": "since",
+                  "value": "",
+                  "description": "next_since from the previous response. Without it the whole list comes.",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "",
+                  "description": "Language of regions, field labels and notes: en or ru. en by default.",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "CS2 skins",
+          "request": {
+            "method": "GET",
+            "description": "Weapon skins, knives, stickers and other CS2 items. There are more than 36,000 of them, so they are not in /pricelist. Order one with POST /orders: item_id and the field trade_link, the customer's Steam trade link. While the customer has not accepted the trade, the order has stage trade_sent.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/skins",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "skins"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "description": "Words from the item name, for example ak47 redline.",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "",
+                  "description": "rifles, snipers, knives, gloves, pistols, smgs, shotguns, machineguns, agents, stickers, slabs, charms, cases or other.",
+                  "disabled": true
+                },
+                {
+                  "key": "wear",
+                  "value": "",
+                  "description": "FN, MW, FT, WW or BS.",
+                  "disabled": true
+                },
+                {
+                  "key": "quality",
+                  "value": "",
+                  "description": "StatTrak or Souvenir.",
+                  "disabled": true
+                },
+                {
+                  "key": "sort",
+                  "value": "",
+                  "description": "price for the cheapest first. name by default.",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "description": "Page number, from 1.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Per page, up to 1000. 200 by default.",
+                  "disabled": true
+                },
+                {
+                  "key": "lang",
+                  "value": "",
+                  "description": "Language of regions, field labels and notes: en or ru. en by default.",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "description": "Orders",
+      "item": [
+        {
+          "name": "Check a player",
+          "request": {
+            "method": "POST",
+            "description": "Returns the player's name by ID and server, so the customer can confirm the account before paying: a top-up sent to a wrong but existing ID cannot be taken back. Status found, not_found, wrong_region, unsupported (the game cannot be checked) or unavailable (no answer right now). Up to 40 checks a minute. With a test key an ID that starts with 0000 answers not_found and one that starts with 9999 answers unavailable, and the supplier is not asked.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/players/check",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "players",
+                "check"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": \"cmxywpn8r02pirx9eoght53f2\",\n  \"fields\": {\n    \"userid\": \"5123456789\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create an order",
+          "request": {
+            "method": "POST",
+            "description": "Takes the total from the balance and sends the order to a supplier. The answer comes at once with the status processing. The result arrives by webhook or through GET /orders/{id}. A second request with the same reference returns the first order and charges nothing. The same reference with another item, quantity or player is refused with reference_used.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": \"cmxywpn8r02pirx9eoght53f2\",\n  \"fields\": {\n    \"userid\": \"5123456789\"\n  },\n  \"quantity\": 1,\n  \"reference\": \"shop-58213\",\n  \"max_unit_price_usd\": \"0.95\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "description": "Newest first. The list never includes codes: they are in GET /orders/{id}.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "created_from",
+                  "value": "",
+                  "description": "Orders created at this moment or later: 2026-12-01 or 2026-12-01T00:00:00Z.",
+                  "disabled": true
+                },
+                {
+                  "key": "created_to",
+                  "value": "",
+                  "description": "Orders created before this moment.",
+                  "disabled": true
+                },
+                {
+                  "key": "updated_from",
+                  "value": "",
+                  "description": "Orders that have changed at this moment or later. Use it to catch up after your server was down. An order in progress may come although you see nothing new in it.",
+                  "disabled": true
+                },
+                {
+                  "key": "reference",
+                  "value": "",
+                  "description": "Only the order with this id of yours.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "processing, completed or refunded.",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "description": "Page number, from 1.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Per page, up to 100. 50 by default.",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get an order",
+          "request": {
+            "method": "GET",
+            "description": "By our id, by number or by your own reference. The last one helps when the connection broke before you got our answer: not_found means the order was not created and you can send it again. For codes and links, delivery holds the list once the status is completed: the code itself is in value, a PIN and a serial number are apart from it. customer_text is a ready message for your customer in English and Russian: the item, the code and the steps to activate it. It does not name us or your price. Codes that were paid back are no longer in delivery, a replaced code is already the new one.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Order id, order number, or ref: with your own id, for example ref:shop-58213."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel a delayed order",
+          "request": {
+            "method": "POST",
+            "description": "Works while the order is not completed. If no supplier has started it, the money returns at once. If a supplier is working on it, you can cancel from the time in cancel.available_from: half an hour after the order, or later for items that usually take longer. Then we find out if the supplier can stop the order: cancel.state becomes requested, and the item may still arrive, so do not return the money to your customer yet. The end is order.refunded, order.completed or order.cancel_declined, the last one has the reason in cancel.answer. When the customer already has the trade offer, cancel is null and the order cannot be cancelled. A repeated request changes nothing.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/orders/:id/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Order id, order number, or ref: with your own id, for example ref:shop-58213."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Report a code that does not work",
+          "request": {
+            "method": "POST",
+            "description": "For a completed order when a code or a link does not work, a top-up did not arrive or an account does not open. We accept it for 7 days after delivery, for accounts 24 hours. Support checks it with the supplier and replaces the item, returns the money or declines. The answer comes with the order.claim_decided webhook and in the claim object of GET /orders/{id}. A repeated request returns the open claim. Support may decide on some of the codes first: the rest stay open as a claim with a new id in the same support request. A test key gets the decision at once: used, inactive, partial and login are replaced, invalid and missing are refunded, the rest are declined.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/:id/claim",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "orders",
+                ":id",
+                "claim"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Order id, order number, or ref: with your own id, for example ref:shop-58213."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"used\",\n  \"codes\": [\n    \"XXXXX-XXXXX-XXXXX\"\n  ],\n  \"tried_at\": \"2026-12-22T18:20:00Z\",\n  \"message\": \"The customer entered it once.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Links",
+      "description": "Customer links",
+      "item": [
+        {
+          "name": "Create links",
+          "request": {
+            "method": "POST",
+            "description": "A link for a customer who enters the player ID on our page or takes a code there. Give it out through the automatic delivery of a marketplace: you do not have to ask for the ID in chat. The page does not name us or your price and has no other links. The money leaves the balance only when the customer has confirmed the details, and not above max_unit_price_usd. If the balance is short, the price is above the cap or the item is out of stock at that moment, the customer sees that the order is waiting, you get the link.waiting webhook, and we try again for 24 hours. The result comes with the usual order webhooks, the order has link_id. Quantity is always one piece per link. A second request with the same reference returns the same links.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/links",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "links"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": \"cmxywpn8r02pirx9eoght53f2\",\n  \"count\": 1,\n  \"max_unit_price_usd\": \"1.05\",\n  \"reference\": \"stock-uc60-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List links",
+          "request": {
+            "method": "GET",
+            "description": "Newest first. Ask for status free with your reference to see how many links of a batch are left. Orders from your shops on Digiseller and GGSel are not listed here: every one of their links already belongs to a customer who has paid.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/links",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "links"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "free, waiting, used or cancelled.",
+                  "disabled": true
+                },
+                {
+                  "key": "reference",
+                  "value": "",
+                  "description": "Only the batch with this id of yours.",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "description": "Page number, from 1.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Per page, up to 500. 100 by default.",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get a link",
+          "request": {
+            "method": "GET",
+            "description": "The order of a used link is in order_id: its codes are in GET /orders/{id}.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/links/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "links",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Link id."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel a link",
+          "request": {
+            "method": "POST",
+            "description": "Do it before you return the money to the customer. An unused link and a waiting one can be cancelled. A used one only if its order was refunded: until then the customer may enter the details again, up to 3 times within 24 hours. A repeated request changes nothing.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/links/:id/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "links",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Link id."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhook endpoints",
+      "description": "Webhook endpoints",
+      "item": [
+        {
+          "name": "List webhook endpoints",
+          "request": {
+            "method": "GET",
+            "description": "The addresses we send events to. The signing secret is not here: it is shown once, when the address is added or the secret is replaced.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/webhooks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a webhook endpoint",
+          "request": {
+            "method": "POST",
+            "description": "Up to 5 addresses on an account. The answer has the signing secret, keep it: we do not show it again. A new address added with a live key is reported to the account owner by email and in Telegram. Addresses, their secrets and switches take up to 60 changes an hour.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://shop.example/tws-webhook\",\n  \"events\": [\n    \"order.completed\",\n    \"order.refunded\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get a webhook endpoint",
+          "request": {
+            "method": "GET",
+            "description": "One address with its events and switches.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/webhooks/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Webhook id from GET /webhooks."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Change a webhook endpoint",
+          "request": {
+            "method": "POST",
+            "description": "Send only what changes. With active false we stop sending: events are not kept for a paused address, read what you missed with GET /orders?updated_from.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/webhooks/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Webhook id from GET /webhooks."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete a webhook endpoint",
+          "request": {
+            "method": "POST",
+            "description": "The address and its delivery log are removed, what was in the queue for it is not sent.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/webhooks/:id/delete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks",
+                ":id",
+                "delete"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Webhook id from GET /webhooks."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Replace the signing secret",
+          "request": {
+            "method": "POST",
+            "description": "The old secret stops working at once. Each attempt is signed when it is sent, so the events that fail the check on your side in the meantime come again with the new secret: we retry for about a day.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/webhooks/:id/secret",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks",
+                ":id",
+                "secret"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Webhook id from GET /webhooks."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send a test event",
+          "request": {
+            "method": "POST",
+            "description": "Puts the event ping in the queue of this address, signed like any other. See how it went in GET /webhooks/deliveries. Up to 10 tests an hour.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/webhooks/:id/test",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks",
+                ":id",
+                "test"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Webhook id from GET /webhooks."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delivery log",
+          "request": {
+            "method": "GET",
+            "description": "Every event we sent or are sending, newest first, with the number of attempts and the answer of your server. payload is the body without the codes: they are added when the event is sent. We keep the log for 30 days.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/webhooks/deliveries",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks",
+                "deliveries"
+              ],
+              "query": [
+                {
+                  "key": "webhook_id",
+                  "value": "",
+                  "description": "Only this address.",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "pending, delivered or failed.",
+                  "disabled": true
+                },
+                {
+                  "key": "event",
+                  "value": "",
+                  "description": "Only this event, for example order.completed.",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "description": "Page number, from 1.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Per page, up to 100. 50 by default.",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send an event again",
+          "request": {
+            "method": "POST",
+            "description": "For a delivered or failed event: a new delivery with the same data and its own id goes to the same address, the old entry stays as it was. Up to 60 repeats an hour.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/webhooks/deliveries/:id/retry",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "webhooks",
+                "deliveries",
+                ":id",
+                "retry"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Delivery id from the log."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Balance",
+      "description": "Balance and top-ups",
+      "item": [
+        {
+          "name": "Balance",
+          "request": {
+            "method": "GET",
+            "description": "The money available for orders right now.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/balance",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "balance"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Top-up networks",
+          "request": {
+            "method": "GET",
+            "description": "Networks that accept USDT now, cheapest first, and the minimum amount in each.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/networks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "networks"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a top-up invoice",
+          "request": {
+            "method": "POST",
+            "description": "Returns the address to send USDT to. The address is permanent: later transfers to it are credited without a new invoice. If we ever have to change it, the deposit.address_changed webhook tells you.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/deposits",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deposits"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"network\": \"TRON\",\n  \"amount_usd\": \"100\",\n  \"reference\": \"topup-17\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get an invoice",
+          "request": {
+            "method": "GET",
+            "description": "Status open, paid, expired or canceled, and every transfer we have seen with its confirmations. An expired invoice does no harm: the address is still yours. Canceled means the address is no longer in use, do not send money to it and create a new invoice with a new reference. A transfer is confirming, credited, in_review or below_minimum: the last one waits until later transfers to the same address bring the total to the minimum.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/deposits/:id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deposits",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "Invoice id, or ref: with your own id, for example ref:topup-17."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Find a transfer by hash",
+          "request": {
+            "method": "POST",
+            "description": "For a transfer that was sent but is not in the balance yet. We look for it in every network we accept; if it went to your address, it is credited in the usual way. Up to 10 searches in 10 minutes.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/deposits/claim",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "deposits",
+                "claim"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tx_hash\": \"296148d46ecd1c0a7b2f5c1f3b1d9b8a0f4c6e2d7a9b3c5e8f1a2b4c6d8e066b\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Balance history",
+          "request": {
+            "method": "GET",
+            "description": "Every change of the balance, newest first: top-ups, orders, refunds. Each entry has the balance after it, so the sums can be checked against your books.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/transactions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "",
+                  "description": "deposit, order, refund, adjustment, withdrawal, plan or fee.",
+                  "disabled": true
+                },
+                {
+                  "key": "created_from",
+                  "value": "",
+                  "description": "Entries from this moment: 2026-12-01 or 2026-12-01T00:00:00Z.",
+                  "disabled": true
+                },
+                {
+                  "key": "created_to",
+                  "value": "",
+                  "description": "Entries before this moment.",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "",
+                  "description": "Page number, from 1.",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "Per page, up to 200. 100 by default.",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service",
+      "description": "Service",
+      "item": [
+        {
+          "name": "Reference exchange rates",
+          "request": {
+            "method": "GET",
+            "description": "How much of each currency one US dollar costs at central bank rates, renewed four times a day. With them you get the price of a card against its face value: price_usd × rate ÷ face.amount. A currency without a fresh rate is left out. Order prices do not depend on these rates.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rates",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rates"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Platform status",
+          "request": {
+            "method": "GET",
+            "description": "No key is needed. What works right now: the site, orders, webhooks, prices and every USDT network. Status ok, slow (works with a delay), down or off (paused by us); the overall status takes the worst of them and becomes unknown when there have been no checks for five minutes. note explains the reason: part or all of the suppliers do not answer, job (a failure on our side), off (new orders are closed), test. last_read_at is when a network or the prices were last read, uptime_30d is the share of time without failures. Renewed once a minute.",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "status"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

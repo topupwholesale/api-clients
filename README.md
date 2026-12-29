@@ -33,6 +33,10 @@ console.log((await tws.orders.wait(order.id)).status);
 
 A test key (`twk_test_...`) has its own money and the same catalog, so the whole flow can be checked without spending the balance.
 
+## Postman
+
+The file [postman/topup-wholesale.postman_collection.json](postman/topup-wholesale.postman_collection.json) holds every API request, grouped as in the documentation. Import it into Postman, put a test key into the `api_key` variable and send `GET /ping`.
+
 ## For AI agents
 
 The API has a remote MCP server at `https://topupwholesale.com/api/mcp`. It is listed in the official MCP registry as `com.topupwholesale/reseller`. An agent can search the catalog, check a player ID, place an order and read the balance with the same account and limits as an API key.
