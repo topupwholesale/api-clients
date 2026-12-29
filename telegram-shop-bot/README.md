@@ -20,7 +20,7 @@ Two files, take the one you need:
 TG_TOKEN=123456:ABC... TWS_KEY=twk_test_... SHOP_GOODS='[{"item":"<item_id>","title":"PUBG Mobile, 60 UC","stars":80}]' node telegram-stars-bot.mjs
 ```
 
-A Star paid by you in a test is a real Star. The bot can return it, see `refundStarPayment` in the file.
+A Star you pay in the ordinary Telegram is a real Star, even with a test key.
 
 ## What the bot does
 
@@ -29,6 +29,8 @@ A Star paid by you in a test is a real Star. The bot can return it, see `refundS
 - Uses the payment as the reference of the order. A repeat of the same payment returns the first order, so nothing is bought twice.
 - Returns the Stars when the order is not fulfilled.
 - Keeps payments in a file. After a restart it goes on from the same place.
+
+The bot was checked on a practice server built from the Telegram Bot API documentation, not on a live store. Go through a payment in Telegram's test environment before launch.
 
 ## Why only Stars
 

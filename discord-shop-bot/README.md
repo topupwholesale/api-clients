@@ -27,5 +27,7 @@ node discord-bot.mjs
 
 You choose the payment provider: the bot opens your page and waits for a signed notice about the payment. If an order is not fulfilled, the bot writes a refund line to the log, and you return the money yourself.
 
+The bot was checked on a practice server built from the Discord documentation, not on a live store. Start with a test key.
+
 - [Setup step by step and Discord's rules](https://topupwholesale.com/guides/discord-bot-shop)
 - [API documentation](https://topupwholesale.com/api-docs)
