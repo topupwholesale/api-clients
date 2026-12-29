@@ -1,0 +1,22 @@
+{
+    "name": "topup-wholesale/sdk",
+    "description": "Client for the Topup Wholesale API: game top-ups, gift cards and keys at wholesale prices",
+    "type": "library",
+    "keywords": ["game top-up", "gift cards", "reseller", "wholesale", "api client", "telegram stars"],
+    "license": "MIT",
+    "homepage": "https://topupwholesale.com/api-docs/sdk",
+    "support": {
+        "docs": "https://topupwholesale.com/api-docs",
+        "source": "https://github.com/topupwholesale/api-clients"
+    },
+    "require": {
+        "php": ">=7.4",
+        "ext-curl": "*",
+        "ext-json": "*"
+    },
+    "autoload": {
+        "classmap": [
+            "php/TopupWholesale.php"
+        ]
+    }
+}
