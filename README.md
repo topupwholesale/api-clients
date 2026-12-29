@@ -51,6 +51,20 @@ The open catalog has its own MCP server at `https://topupwholesale.com/api/mcp/c
 
 The server for an account is at `https://topupwholesale.com/api/mcp`. It is listed in the official MCP registry as `com.topupwholesale/reseller`. An agent can search the catalog, check a player ID, place an order and read the balance with the same account and limits as an API key.
 
+## Prices
+
+The [price list](https://topupwholesale.com/prices) is open without an account, also as [CSV](https://topupwholesale.com/export/prices.csv?lang=en) and [JSON](https://topupwholesale.com/export/prices.json?lang=en).
+
+On 29 December 2026 our price was the lowest on 38 of 53 items that six other stores sell to resellers too. The [table of supplier prices](https://topupwholesale.com/prices/suppliers) names the stores and shows the rows where another one is cheaper.
+
+| PUBG Mobile, 29 December 2026 | Our price |
+| --- | --- |
+| 60 UC | $0.88 |
+| 325 UC | $4.41 |
+| 660 UC | $8.81 |
+
+A new account pays these prices during the 3-day trial, and the Max plan ($10 a month) pays them after it.
+
 ## Documentation
 
 - API reference: https://topupwholesale.com/api-docs
