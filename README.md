@@ -9,10 +9,12 @@ Clients and ready examples for the [Topup Wholesale](https://topupwholesale.com)
 | [`php`](php) | Client for PHP in one file | PHP 7.4 or newer with curl |
 | [`go`](go) | Client for Go with types, standard library only | Go 1.21 or newer |
 | [`woocommerce`](woocommerce) | Plugin for WooCommerce: imports products, counts prices with your markup, checks the player ID, delivers paid orders | WordPress 6.6 or newer with WooCommerce, PHP 7.4 or newer |
+| [`game-topup-website-template`](game-topup-website-template) | Website that sells game top-ups and gift cards: home page, game pages, player ID check, orders, admin page | PHP 8 or newer with SQLite, cron |
+| [`nextjs-topup-store`](nextjs-topup-store) | The same kind of store on Next.js and TypeScript | Node.js 22.13 or newer |
 | [`telegram-shop-bot`](telegram-shop-bot) | Store in Telegram, a chat bot and a mini app: payment in Stars, delivery of codes and top-ups | Node.js 20 or newer |
 | [`discord-shop-bot`](discord-shop-bot) | Store in a Discord server: `/buy`, a payment page, the code in a direct message | Node.js 22.13 or newer |
 | [`sellauth`](sellauth) | Dynamic delivery for a SellAuth store | Node.js 20 or newer |
-| [`recipes`](recipes) | Working examples: a store on Next.js, Python and PHP, delivery for Shopify and OpenCart, a price list export, a counter for a shop | see each file |
+| [`recipes`](recipes) | Working examples: a store in one Python or PHP file, delivery for Shopify and OpenCart, a price list export, a counter for a shop | see each file |
 
 The clients have no dependencies. The same methods exist in Node.js, Python, PHP and Go: catalog, price list, player check, orders, customer links, webhooks, balance and USDT top-ups.
 

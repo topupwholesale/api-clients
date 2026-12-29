@@ -9,7 +9,7 @@
 //     "paid": "Processing", "done": "Complete",
 //     "goods": [
 //       { "model": "STEAM-10", "item": "<item_id>", "max_usd": "9.80" },
-//       { "model": "PUBG", "when": { "Amount": "60 UC" }, "item": "<item_id>", "max_usd": "0.95", "fields": { "user_id": "Player ID" } } ] }
+//       { "model": "PUBG", "when": { "Amount": "60 UC" }, "item": "<item_id>", "max_usd": "0.95", "fields": { "userid": "Player ID" } } ] }
 // "model" is the model of the product. "when" picks our item by the options of the product, if one product sells several amounts.
 // "fields" has our field on the left and the option your buyer fills in on the right.
 
@@ -258,7 +258,7 @@ function fields(array $good, array $options)
 {
     $fields = [];
     foreach ($good['ask'] as $field) {
-        // In a store with several languages the option has several names: "fields": { "user_id": ["Player ID", "ID игрока"] }
+        // In a store with several languages the option has several names: "fields": { "userid": ["Player ID", "ID игрока"] }
         $names = (array) $good['fields'][$field['key']];
         $word = '';
         foreach ($names as $name) {

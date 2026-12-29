@@ -5,7 +5,7 @@
 // The goods are in shopify-goods.json: the SKU of the variant, our item id and, if you wish, the highest price you agree to pay us.
 // A top-up also needs fields: our field on the left, the line item property of your product page on the right.
 //   [ { "sku": "STEAM-10", "item": "<item_id>", "max_usd": "9.80" },
-//     { "sku": "PUBG-60", "item": "<item_id>", "max_usd": "0.95", "fields": { "user_id": "Player ID" } } ]
+//     { "sku": "PUBG-60", "item": "<item_id>", "max_usd": "0.95", "fields": { "userid": "Player ID" } } ]
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 
 const API = process.env.TWS_API ?? "https://topupwholesale.com/api/v1";
