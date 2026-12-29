@@ -35,7 +35,7 @@ A test key (`twk_test_...`) has its own money and the same catalog, so the whole
 
 ## Postman
 
-The file [postman/topup-wholesale.postman_collection.json](postman/topup-wholesale.postman_collection.json) holds every API request, grouped as in the documentation. Import it into Postman, put a test key into the `api_key` variable and send `GET /ping`.
+The file [postman/topup-wholesale.postman_collection.json](postman/topup-wholesale.postman_collection.json) holds every API request, grouped as in the documentation. Import it into Postman, put a test key into the `api_key` variable and send `GET /balance`.
 
 ## For AI agents
 
